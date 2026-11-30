@@ -1,4 +1,4 @@
-import { cantina, formatAddress } from '../content/cantina';
+import { cantina, mapAddress } from '../content/cantina';
 import { mapEmbedUrl } from '../lib/maps';
 
 /**
@@ -6,11 +6,12 @@ import { mapEmbedUrl } from '../lib/maps';
  * the map scrolls into view. Dark mode softens the map with --map-filter (tailwind.input.css).
  */
 export function GoogleMap({ className = '' }: { className?: string }) {
+  if (!mapAddress) return null;
   return (
     <div className={`map ${className}`}>
       <iframe
-        src={mapEmbedUrl(formatAddress())}
-        title={`Map showing ${cantina.name} at ${formatAddress()}`}
+        src={mapEmbedUrl(mapAddress)}
+        title={`Map showing ${cantina.name} at ${mapAddress}`}
         loading="lazy"
         referrerPolicy="no-referrer-when-downgrade"
         allowFullScreen

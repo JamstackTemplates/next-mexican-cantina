@@ -36,6 +36,7 @@ export const deals: ResolvedDeal[] = happyHour.deals.map(resolveDeal);
 
 /** Happy-hour prices for one menu item, e.g. [{ size: 'Glass', price: 7 }]. */
 export function happyHourPrices(id: string): { size?: string; price: number }[] {
+  if (!happyHour.days.length) return [];
   return happyHour.deals.flatMap(deal => 'item' in deal && deal.item === id ? [{ size: deal.size, price: deal.price }] : []);
 }
 

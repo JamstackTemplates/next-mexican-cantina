@@ -12,7 +12,7 @@ It exports to plain static files, deploys to GitHub Pages (custom domain or `/re
 | --- | --- |
 | `/` | A stack of painted bands. **Hero**: papel picado, the painted name and a plaque with the live open / happy-hour status, today's hours, the address, **See the menu** and **Get directions**, beside the happy-hour sign. **Find us** (añil): address, cross streets, directions, hours by service and the map. **Hoy** (marigold): today's special beside the week of specials. **Happy hour** (rosa): the deals board that lights up while it's on. **De la casa** (verde): featured dishes and drinks, and the salsa bar. **Story** (terracotta), **Celebrations**, and **FAQs** |
 | `/menu/` | The status and happy-hour sign, a papel-picado banner whose flags are the section links, vegetarian / vegan / mild / no-alcohol filters, then one painted board per section (the taco board is a table of fillings by tortilla and price), with salsas, extras and allergies beside it (a collapsible panel on phones) |
-| `/contact/` | "Group tables, celebrations & catering": email and phone (always shown) plus the hosted enquiry form when connected |
+| `/contact/` | "Group tables, celebrations & catering": public email and the phone number when provided plus the hosted enquiry form when connected |
 | any other URL | A friendly 404: "¡Ay! This page went missing…" |
 
 The header is a slim rosa strip with three links, **Menu**, **Happy hour** (the home page's happy-hour band) and **Contact**, and the light/dark toggle. "Find us" is reached from the hero plaque and the footer.
@@ -35,12 +35,13 @@ No account, API key or network service is needed to run or build the website. Fo
 
 ## Make it yours
 
-Every page reads from two content files, so there are no duplicated strings to hunt down:
+The Jamstacks setup form sets the cantina name, site description, homepage headline and introduction, public email, phone, address, opening hours and time zone. For direct edits, use these files:
 
 | File | What to change |
 | --- | --- |
 | [content/menu.ts](content/menu.ts) | **Daily specials (at the top)**, menu sections and their banner motif and colour, dishes and drinks, prices and sizes, heat, diet tags, badges, sold-out items, taco fillings and tortillas, the salsa bar, extras, allergy notes, currency |
-| [content/cantina.ts](content/cantina.ts) | **Happy hour (at the top)**: days, times and deals. Then name, tagline, introduction, story and points, email, phone, address (plus a landmark/cross-streets `note`), directions, hours by service, notice, amenities, celebrations, FAQs, social links |
+| [content/cantina.ts](content/cantina.ts) | **Happy hour (at the top)**, headline, tagline, introduction, story and points, email, phone, map address, directions, opening schedule, notice, amenities, celebrations, FAQs and social links |
+| [components/cantina-details.tsx](components/cantina-details.tsx) | Visible postal address and opening hours |
 | [app/tailwind.input.css](app/tailwind.input.css) | Colours (the band palette and each band's text colours), fonts and other customizations. Components are styled with Tailwind classes |
 | `public/og.png` | 1200×630 social preview image |
 | `app/icon.svg` | Browser tab icon (a papel-picado flag) |
@@ -71,10 +72,10 @@ Common tasks:
 - **Sold out today:** add `soldOut: true` to the item. It stays on the menu, struck through and marked "Sold out today". Remove the line tomorrow.
 - **Seasonal or new:** add `badge: 'seasonal'` or `badge: 'new'`.
 - **Today's specials:** edit `specials` at the top of `content/menu.ts`. Each weekday can have one special that points at a menu `item` id (its name and description are reused) or has its own `name`, `description` and `price`. Leave a day out for no special.
-- **Happy hour:** edit `happyHour` at the top of `content/cantina.ts`. Deals are a menu item id with its happy-hour `price` (and `size`, e.g. `'Glass'` or `'Taco'`), or a short `label` such as "$2 off draft cerveza". The menu shows each happy-hour price beside the normal one.
+- **Happy hour:** edit `configuredHappyHour` at the top of `content/cantina.ts`. Deals are a menu item id with its happy-hour `price` (and `size`, e.g. `'Glass'` or `'Taco'`), or a short `label` such as "$2 off draft cerveza". The menu shows each happy-hour price beside the normal one.
 - **A new section:** add an entry to `menu.sections` with an `id`, Spanish `title`, English `subtitle`, `description`, `items`, a `motif` (taco, chilli, agave, lime, corn, star, flower or glass) and a `band` colour (rosa, verde, anil, marigold or terracotta). Its papel-picado banner is cut automatically; no image needed.
 
-`npm test` checks the rules: unique ids, prices, known tags, heat 0–3, 4–6 featured items, nuts marked, every drink's `alcohol` flag, specials on open days pointing at real items, and happy hour on open days, inside a service, with prices below normal. A failure names the item or day to fix.
+`npm test` checks the rules: unique ids, prices, known tags, heat 0–3, 4–6 featured items, nuts marked, every drink's `alcohol` flag, specials pointing at real items, and displayed happy hour on open days, inside a service, with prices below normal. A failure names the item or day to fix.
 
 ### Papel picado draws itself
 
@@ -82,7 +83,7 @@ Every menu section has its own banner. [lib/papel.ts](lib/papel.ts) cuts each fl
 
 ### Hours, happy hour and today's special
 
-`hours` in `content/cantina.ts` lists every day, Monday first, with zero or more services: `Lunch`, `Dinner` or `All day`, each with 24-hour `opens` and `closes` times. An empty list means closed that day. The sample is closed Monday, lunch 11am–3pm and dinner 4–10pm Tuesday to Friday (to 11pm on Friday), and open all day at the weekend.
+`openingSchedule` in `content/cantina.ts` lists the services as 24-hour ranges, for example `Tu 11:00–15:00; Tu 16:00–22:00`. Omit closed days, and use an empty string to hide opening hours. Happy hour appears only when its full window fits within a service, and the specials board skips days marked closed. The sample is closed Monday, lunch 11am–3pm and dinner 4–10pm Tuesday to Friday (to 11pm on Friday), and open all day at the weekend.
 
 The status is worked out **in the visitor's browser** from your time zone, and refreshed every minute: "Open · happy hour now until 6pm", "Open until 3pm · happy hour from 4pm", "Between services · dinner from 4pm" or "Closed · opens Tuesday at 11am". While happy hour is on, the happy-hour sign and deals board light up and the menu's happy-hour prices glow. The home page "Hoy" band shows today's special the same way. The static HTML (and the page without JavaScript) stays neutral: it shows the open days, "Happy hour Tuesday–Friday, 4–6pm" and the whole week of specials, and never claims what's on now. The logic is in [lib/hours.ts](lib/hours.ts), covered by `tests/status.test.ts`.
 
@@ -90,7 +91,7 @@ The time zone is `timeZone` in `site.config.json` (an IANA name such as `America
 
 ### Location and map
 
-The address, its `note` (cross streets or a landmark) and `directions` feed the home page "Find us" band, the footer and the structured data. "Get directions" and "Open in Google Maps" use Google's keyless [Maps URLs](https://developers.google.com/maps/documentation/urls), and the map is Google's keyless embed, lazy-loaded so visitors only contact Google when they scroll to it. In dark mode a CSS filter dims the map to match. To use the official Maps Embed API instead, create a browser key restricted to your domain and change `mapEmbedUrl` in [lib/maps.ts](lib/maps.ts).
+For direct edits, set `postalAddress` in `content/cantina.ts` for maps and structured data, update `addressLines` in `components/cantina-details.tsx` for the Find Us band and footer, and edit or remove the demo directions. "Get directions" and "Open in Google Maps" use Google's keyless [Maps URLs](https://developers.google.com/maps/documentation/urls), and the map is Google's keyless embed, lazy-loaded so visitors only contact Google when they scroll to it. In dark mode a CSS filter dims the map to match. To use the official Maps Embed API instead, create a browser key restricted to your domain and change `mapEmbedUrl` in [lib/maps.ts](lib/maps.ts).
 
 ## Appearance
 
@@ -228,8 +229,8 @@ jamstacks/               optional template publishing metadata and gallery captu
 
 ## Before publishing your website
 
-- Replace Cantina Papel Picado, the address (and its `note`), directions, email, phone, menu, prices, specials, happy hour, story, FAQs and social links with your own details.
-- Set your real services and `timeZone` in `site.config.json`. Check the status, happy-hour sign and today's special on the home page at a few times of day.
+- Review the cantina details from setup, then customize the menu, prices, specials, happy hour, story, FAQs and social links.
+- Set your real services in `openingSchedule` and your local `timeZone` in `site.config.json`. Check the status, happy-hour sign and today's special on the home page at a few times of day.
 - Choose your 4–6 featured dishes and drinks, and check every item's heat and diet tags (especially nuts and gluten).
 - Replace `domain` in `site.config.json` with your own domain (or `""`). Update the site title/description, icon and social preview image.
 - Run `npm run check` and a project-path build when using a repository URL.

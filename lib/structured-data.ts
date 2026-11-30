@@ -1,4 +1,4 @@
-import { cantina, formatAddress } from '../content/cantina';
+import { cantina, mapAddress } from '../content/cantina';
 import { menu } from '../content/menu';
 import { mapSearchUrl } from './maps';
 import { absoluteUrl } from './paths';
@@ -13,28 +13,31 @@ export function cantinaStructuredData() {
     description: cantina.introduction,
     ...(url ? { url, hasMenu: absoluteUrl('/menu/') } : {}),
     email: cantina.email,
-    telephone: cantina.phone,
+    ...(cantina.phone ? { telephone: cantina.phone } : {}),
     servesCuisine: 'Mexican',
     // Walk-ins only; groups send an enquiry.
     acceptsReservations: false,
     priceRange: '$$',
     currenciesAccepted: menu.currency,
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: cantina.address.street,
-      addressLocality: cantina.address.locality,
-      addressRegion: cantina.address.region,
-      postalCode: cantina.address.postalCode,
-      addressCountry: cantina.address.country,
-    },
-    hasMap: mapSearchUrl(formatAddress()),
-    // One entry per service, so lunch and dinner each appear with their own hours.
-    openingHoursSpecification: cantina.hours.flatMap(entry => entry.services.map(service => ({
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: `https://schema.org/${entry.day}`,
-      opens: service.opens,
-      closes: service.closes,
-    }))),
+    ...(mapAddress ? {
+      address: {
+        '@type': 'PostalAddress',
+        ...(cantina.address.street ? { streetAddress: cantina.address.street } : {}),
+        ...(cantina.address.locality ? { addressLocality: cantina.address.locality } : {}),
+        ...(cantina.address.region ? { addressRegion: cantina.address.region } : {}),
+        ...(cantina.address.postalCode ? { postalCode: cantina.address.postalCode } : {}),
+        ...(cantina.address.country ? { addressCountry: cantina.address.country } : {}),
+      },
+      hasMap: mapSearchUrl(mapAddress),
+    } : {}),
+    ...(cantina.hours.length ? {
+      openingHoursSpecification: cantina.hours.flatMap(entry => entry.services.map(service => ({
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: `https://schema.org/${entry.day}`,
+        opens: service.opens,
+        closes: service.closes,
+      }))),
+    } : {}),
     sameAs: cantina.links.filter(link => link.url.trim()).map(link => link.url),
   };
 }

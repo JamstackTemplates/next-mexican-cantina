@@ -1,0 +1,29 @@
+{
+  "domain": "maizbrasa.example",
+  "values": {
+    "name": "Maíz & Brasa Cantina",
+    "description": "A neighbourhood Mexican kitchen serving wood-grilled tacos, seasonal plates and cool aguas frescas in Vancouver, BC.",
+    "headline": "Buen maíz. Más sabor.",
+    "introduction": "Pull up a chair in Vancouver for wood-grilled tacos, chile-roasted vegetables and a cold agua fresca. Come with friends, or take a seat at the bar.",
+    "email": "hi@maizbrasa.example",
+    "phone": "+1 604 555 0146",
+    "address": {
+      "streetAddress": "428 East 12th Avenue, Unit 2",
+      "addressLocality": "Vancouver",
+      "addressRegion": "BC",
+      "postalCode": "V5T 2H5",
+      "addressCountry": "CA"
+    },
+    "hours": {
+      "monday": "13:00–21:00",
+      "tuesday": "12:00–15:30",
+      "tuesdayDinner": "16:00–20:00",
+      "wednesday": "17:30–21:30",
+      "thursday": "12:30–19:30",
+      "friday": "",
+      "saturday": "12:00–21:30",
+      "sunday": ""
+    },
+    "timeZone": "America/Vancouver"
+  }
+}

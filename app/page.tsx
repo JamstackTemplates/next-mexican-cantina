@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { CantinaAddress, CantinaHours } from '../components/cantina-details';
 import { HappyHourSign, HappyScope, StatusLine, TodayHours, TodaySpecial, WeekSpecials } from '../components/cantina-status';
 import { GoogleMap } from '../components/google-map';
 import { Icon } from '../components/icons';
@@ -7,10 +8,10 @@ import { HeatMeter, Ornament, SalsaBowl } from '../components/painted';
 import { cycleSections, PapelBanner } from '../components/papel-banner';
 import { SiteLink } from '../components/site-link';
 import { TimeZoneNote } from '../components/time-zone-note';
-import { cantina, formatAddress, happyHour, telHref } from '../content/cantina';
+import { cantina, happyHour, hasVisitDetails, headline, mapAddress, telHref } from '../content/cantina';
 import { featuredItems, formatPrice, menu } from '../content/menu';
 import { deals } from '../lib/deals';
-import { formatDays, formatRange, groupedHours } from '../lib/hours';
+import { formatDays, formatRange } from '../lib/hours';
 import { mapDirectionsUrl, mapSearchUrl } from '../lib/maps';
 import { absoluteUrl } from '../lib/paths';
 import { cantinaStructuredData, jsonLd } from '../lib/structured-data';
@@ -24,6 +25,13 @@ const bandTitle = 'lettered mt-3 text-[clamp(2.3rem,5.5vw,3.9rem)]';
 const kicker = 'eyebrow text-band-muted';
 
 export default function HomePage() {
+  const showHappyHour = happyHour.days.length > 0;
+  const showVisitPlaque = Boolean(mapAddress || cantina.hours.length);
+  const menuButton = (
+    <SiteLink href="/menu/" className={showVisitPlaque ? 'button button-band' : 'button'}>
+      See the menu <Icon name="arrow" width={18} height={18} />
+    </SiteLink>
+  );
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(cantinaStructuredData()) }} />
@@ -34,73 +42,86 @@ export default function HomePage() {
         <Ornament kind="agave" size={150} className="pointer-events-none absolute bottom-6 -left-6 opacity-90 max-lg:hidden" />
         <Ornament kind="lime" size={120} className="pointer-events-none absolute right-2 bottom-10 rotate-[-18deg] max-lg:hidden" />
         <div className="wrap relative text-center">
-          <p className="eyebrow mt-[clamp(1rem,2.5vw,1.75rem)] text-accent">{cantina.tagline}</p>
-          <h1 id="hero-title" className="sign-name lettered mt-2 text-[clamp(3.3rem,11.2vw,9.25rem)] leading-[1.02]">{cantina.name}</h1>
-          <p className="mx-auto mt-4 max-w-[44rem] text-[clamp(1.05rem,1.6vw,1.22rem)] text-muted">{cantina.introduction}</p>
+          <p className="eyebrow mt-[clamp(1rem,2.5vw,1.75rem)] text-accent">
+            {headline === cantina.name ? cantina.tagline : (
+              <>
+                <span className="min-[26rem]:hidden">{cantina.name}</span>
+                <span className="max-[26rem]:hidden">{cantina.tagline}</span>
+              </>
+            )}
+          </p>
+          <h1 id="hero-title" className={'sign-name lettered mt-2 wrap-anywhere text-balance leading-[1.02] ' +
+            (headline.length > 45 ? 'text-[clamp(2.7rem,7vw,5.8rem)]' : 'text-[clamp(3.3rem,11.2vw,9.25rem)]')}>{headline}</h1>
+          <p className="mx-auto mt-4 max-w-[44rem] text-[clamp(1.05rem,1.6vw,1.22rem)] whitespace-pre-line text-muted">{cantina.introduction}</p>
 
-          <div className="mx-auto mt-[clamp(1.5rem,3vw,2.25rem)] grid max-w-[56rem] items-stretch gap-4 text-left md:grid-cols-[minmax(0,1fr)_17rem]">
-            <div className="band-verde plaque grid content-center gap-3 px-[clamp(1.25rem,3vw,2rem)] py-[clamp(1.25rem,2.5vw,1.6rem)]">
-              <StatusLine className="text-[clamp(1.15rem,2.2vw,1.4rem)] leading-snug font-bold" />
-              <TodayHours className="text-[.98rem] text-band-muted" />
-              <p className="flex items-start gap-2 text-[.98rem]">
-                <Icon name="pin" width={18} height={18} className="mt-0.5 flex-none" />
-                <a className="band-link font-medium" href="#find-us">{formatAddress()}</a>
-              </p>
-              <p className="mt-1 flex flex-wrap gap-3">
-                <SiteLink href="/menu/" className="button button-band">See the menu <Icon name="arrow" width={18} height={18} /></SiteLink>
-                <a className="button button-band-ghost" href={mapDirectionsUrl(formatAddress())} rel="noopener">Get directions</a>
-              </p>
+          {showVisitPlaque ? (
+            <div className={'mx-auto mt-[clamp(1.5rem,3vw,2.25rem)] grid max-w-[56rem] items-stretch gap-4 text-left ' +
+              (showHappyHour ? 'md:grid-cols-[minmax(0,1fr)_17rem]' : '')}>
+              <div className="band-verde plaque grid content-center gap-3 px-[clamp(1.25rem,3vw,2rem)] py-[clamp(1.25rem,2.5vw,1.6rem)]">
+                <StatusLine className="text-[clamp(1.15rem,2.2vw,1.4rem)] leading-snug font-bold" />
+                <TodayHours className="text-[.98rem] text-band-muted" />
+                {mapAddress && (
+                  <p className="flex items-start gap-2 text-[.98rem]">
+                    <Icon name="pin" width={18} height={18} className="mt-0.5 flex-none" />
+                    <a className="band-link font-medium" href="#find-us">{mapAddress}</a>
+                  </p>
+                )}
+                <p className="mt-1 flex flex-wrap gap-3">
+                  {menuButton}
+                  {mapAddress && <a className="button button-band-ghost" href={mapDirectionsUrl(mapAddress)} rel="noopener">Get directions</a>}
+                </p>
+              </div>
+              {showHappyHour && (
+                <div className="band-rosa plaque grid p-3.5">
+                  <HappyHourSign glass className="h-full w-full py-4" />
+                </div>
+              )}
             </div>
-            <div className="band-rosa plaque grid p-3.5">
-              <HappyHourSign glass className="h-full w-full py-4" />
-            </div>
-          </div>
+          ) : <div className="mt-7">{menuButton}</div>}
         </div>
       </section>
 
-      {/* Find us: directly under the hero. */}
-      <section id="find-us" className="band-anil wash edge-scallop band-y relative" aria-labelledby="find-us-title">
-        <div className="wrap grid items-start gap-[clamp(2rem,5vw,4rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-          <div>
-            <p className={kicker}>Find us</p>
-            <h2 id="find-us-title" className={bandTitle}>On the plaza</h2>
-            <p className="mt-4 text-[1.2rem] font-bold">{formatAddress()}</p>
-            {cantina.address.note ? <p className="mt-1 text-band-muted">{cantina.address.note}</p> : null}
-            <p className="mt-5 flex flex-wrap gap-3">
-              <a className="button button-band" href={mapDirectionsUrl(formatAddress())} rel="noopener">Get directions <Icon name="arrow" width={18} height={18} /></a>
-              <a className="button button-band-ghost" href={mapSearchUrl(formatAddress())} rel="noopener">Open in Google Maps</a>
-            </p>
-            {cantina.directions.length ? (
-              <ul className="mt-6 grid list-['✦__'] gap-1.5 pl-5 text-[.98rem] text-band-muted marker:text-band-accent">
-                {cantina.directions.map(line => <li key={line}>{line}</li>)}
-              </ul>
-            ) : null}
-            {cantina.notice ? (
-              <p className="mt-5 rounded-lg bg-band-panel px-4 py-3 font-semibold">{cantina.notice}</p>
-            ) : null}
-            <h3 className="mt-8 flex items-center gap-2 text-[1.3rem]"><Icon name="clock" width={20} height={20} />Opening hours</h3>
-            <ul className="mt-2">
-              {groupedHours(cantina.hours).map(group => (
-                <li key={group.label} className="grid grid-cols-[minmax(5.5rem,auto)_1fr] gap-x-4 border-b-2 border-dotted border-band-line py-2.5 sm:grid-cols-[8rem_1fr]">
-                  <span className="font-bold">{group.label}</span>
-                  <span className="grid gap-0.5">
-                    {group.services.length ? group.services.map(service => (
-                      <span key={service.label} className="flex flex-wrap justify-between gap-x-3">
-                        <span className="text-band-muted">{service.label}</span><span className="tabular-nums">{service.hours}</span>
-                      </span>
-                    )) : <span className="text-band-muted">Closed</span>}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-3 text-[.95rem]">
-              <span className="font-bold text-band-accent">Happy hour</span> {formatDays(happyHour.days)}, {formatRange(happyHour.starts, happyHour.ends)}
-            </p>
-            <TimeZoneNote className="text-band-muted" />
+      {hasVisitDetails && (
+        <section id="find-us" className="band-anil wash edge-scallop band-y relative" aria-labelledby="find-us-title">
+          <div className={'wrap grid items-start gap-[clamp(2rem,5vw,4rem)] ' +
+            (mapAddress ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]' : '')}>
+            <div className="w-full max-w-2xl">
+              <p className={kicker}>{mapAddress ? 'Find us' : 'Plan your visit'}</p>
+              <h2 id="find-us-title" className={bandTitle}>
+                {mapAddress ? (cantina.address.locality ? 'In ' + cantina.address.locality : 'Visit the cantina') : cantina.hours.length ? 'Opening hours' : 'Visit the cantina'}
+              </h2>
+              {mapAddress && (
+                <>
+                  <CantinaAddress className="mt-4 text-[1.2rem] not-italic" />
+                  <p className="mt-5 flex flex-wrap gap-3">
+                    <a className="button button-band" href={mapDirectionsUrl(mapAddress)} rel="noopener">Get directions <Icon name="arrow" width={18} height={18} /></a>
+                    <a className="button button-band-ghost" href={mapSearchUrl(mapAddress)} rel="noopener">Open in Google Maps</a>
+                  </p>
+                  {cantina.directions.length > 0 && (
+                    <ul className="mt-6 grid list-['✦__'] gap-1.5 pl-5 text-[.98rem] text-band-muted marker:text-band-accent">
+                      {cantina.directions.map(line => <li key={line}>{line}</li>)}
+                    </ul>
+                  )}
+                </>
+              )}
+              {cantina.notice && <p className="mt-5 rounded-lg bg-band-panel px-4 py-3 font-semibold">{cantina.notice}</p>}
+              {cantina.hours.length > 0 && (
+                <>
+                  {mapAddress && <h3 className="mt-8 flex items-center gap-2 text-[1.3rem]"><Icon name="clock" width={20} height={20} />Opening hours</h3>}
+                  <CantinaHours />
+                  {showHappyHour && (
+                    <p className="mt-3 text-[.95rem]">
+                      <span className="font-bold text-band-accent">Happy hour</span> {formatDays(happyHour.days)}, {formatRange(happyHour.starts, happyHour.ends)}
+                    </p>
+                  )}
+                  <TimeZoneNote className="text-band-muted" />
+                </>
+              )}
+            </div>
+            <GoogleMap className="min-h-[24rem] lg:min-h-[34rem]" />
           </div>
-          <GoogleMap className="min-h-[24rem] lg:min-h-[34rem]" />
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Hoy: today's special, chosen in the browser, beside the week. */}
       <section id="hoy" className="band-marigold wash edge-picado band-y relative" aria-labelledby="hoy-title">
@@ -115,34 +136,36 @@ export default function HomePage() {
       </section>
 
       {/* Happy hour: a painted board that lights up when it's on. */}
-      <HappyScope as="section" id="happy-hour" className="band-rosa wash edge-scallop band-y relative" aria-labelledby="happy-hour-title">
-        <div className="wrap grid items-center gap-[clamp(2rem,5vw,4rem)] lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)]">
-          <div>
-            <p className={kicker}>{formatDays(happyHour.days)} · {formatRange(happyHour.starts, happyHour.ends)}</p>
-            <h2 id="happy-hour-title" className={bandTitle}>Happy hour on the plaza</h2>
-            <p className="mt-4 max-w-md text-[1.1rem] text-band-muted">
-              After work, at the bar and on the patio. Two hours of cheaper margaritas, tacos and aguas frescas, and the lights come on.
-            </p>
-            <HappyHourSign size="lg" className="mt-7 max-w-sm" />
+      {showHappyHour && (
+        <HappyScope as="section" id="happy-hour" className="band-rosa wash edge-scallop band-y relative" aria-labelledby="happy-hour-title">
+          <div className="wrap grid items-center gap-[clamp(2rem,5vw,4rem)] lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)]">
+            <div>
+              <p className={kicker}>{formatDays(happyHour.days)} · {formatRange(happyHour.starts, happyHour.ends)}</p>
+              <h2 id="happy-hour-title" className={bandTitle}>Happy hour at the cantina</h2>
+              <p className="mt-4 max-w-md text-[1.1rem] text-band-muted">
+                After work, at the bar and on the patio. Two hours of cheaper margaritas, tacos and aguas frescas, and the lights come on.
+              </p>
+              <HappyHourSign size="lg" className="mt-7 max-w-sm" />
+            </div>
+            <div className="hh-sign plaque px-[clamp(1.1rem,3vw,2rem)] py-[clamp(1.1rem,3vw,1.75rem)]">
+              <p className="lettered text-[1.7rem]">Las ofertas</p>
+              <ul className="mt-2">
+                {deals.map(deal => (
+                  <li key={deal.key} className="flex items-baseline gap-2 border-b-2 border-dotted border-band-line py-3 last:border-b-0">
+                    <span className="font-bold">
+                      {deal.item ? <SiteLink href={`/menu/#${deal.item.id}`} className="band-link no-underline hover:underline">{deal.label}</SiteLink> : deal.label}
+                      {deal.size ? <span className="ml-1.5 text-[.85rem] font-semibold text-band-muted">{deal.size.toLowerCase()}</span> : null}
+                    </span>
+                    <span className="menu-leader" aria-hidden="true" />
+                    {deal.normal !== undefined ? <s className="text-[.95rem] text-band-muted tabular-nums"><span className="sr-only">usually </span>{formatPrice(deal.normal)}</s> : null}
+                    {deal.price !== undefined ? <span className="price-tag hh-price text-[1.05rem]">{formatPrice(deal.price)}</span> : null}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
-          <div className="hh-sign plaque px-[clamp(1.1rem,3vw,2rem)] py-[clamp(1.1rem,3vw,1.75rem)]">
-            <p className="lettered text-[1.7rem]">Las ofertas</p>
-            <ul className="mt-2">
-              {deals.map(deal => (
-                <li key={deal.key} className="flex items-baseline gap-2 border-b-2 border-dotted border-band-line py-3 last:border-b-0">
-                  <span className="font-bold">
-                    {deal.item ? <SiteLink href={`/menu/#${deal.item.id}`} className="band-link no-underline hover:underline">{deal.label}</SiteLink> : deal.label}
-                    {deal.size ? <span className="ml-1.5 text-[.85rem] font-semibold text-band-muted">{deal.size.toLowerCase()}</span> : null}
-                  </span>
-                  <span className="menu-leader" aria-hidden="true" />
-                  {deal.normal !== undefined ? <s className="text-[.95rem] text-band-muted tabular-nums"><span className="sr-only">usually </span>{formatPrice(deal.normal)}</s> : null}
-                  {deal.price !== undefined ? <span className="price-tag hh-price text-[1.05rem]">{formatPrice(deal.price)}</span> : null}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </HappyScope>
+        </HappyScope>
+      )}
 
       {/* De la casa: featured dishes and drinks as painted menu rows, and the salsa bar. */}
       <section className="band-verde wash edge-picado band-y relative" aria-labelledby="casa-title">
@@ -215,7 +238,7 @@ export default function HomePage() {
             </div>
             <p className="flex flex-wrap gap-3">
               <SiteLink href="/contact/" className="button">Send an enquiry <Icon name="arrow" width={18} height={18} /></SiteLink>
-              <a className="button button-band-ghost" href={telHref()}>Call {cantina.phone}</a>
+              {cantina.phone && <a className="button button-band-ghost" href={telHref()}>Call {cantina.phone}</a>}
             </p>
           </div>
           <ul className="mt-9 grid gap-4 md:grid-cols-3">
@@ -254,8 +277,11 @@ export default function HomePage() {
                 ))}
               </div>
               <p className="mt-6 text-muted">
-                Something else? Call <a className="text-link" href={telHref()}>{cantina.phone}</a> or{' '}
-                <SiteLink href="/contact/" className="text-link">send us a message</SiteLink>.
+                {cantina.phone ? (
+                  <>Something else? Call <a className="text-link" href={telHref()}>{cantina.phone}</a> or{' '}<SiteLink href="/contact/" className="text-link">send us a message</SiteLink>.</>
+                ) : (
+                  <>Something else? <SiteLink href="/contact/" className="text-link">Send us a message</SiteLink>.</>
+                )}
               </p>
             </div>
           </div>

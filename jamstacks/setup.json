@@ -1,0 +1,521 @@
+{
+  "schema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "name": {
+        "type": "string",
+        "title": "Cantina name",
+        "maxLength": 100,
+        "ui": {
+          "autocomplete": "organization"
+        }
+      },
+      "description": {
+        "type": "string",
+        "title": "Site description",
+        "maxLength": 300,
+        "ui": {
+          "widget": "textarea"
+        }
+      },
+      "headline": {
+        "type": "string",
+        "title": "Homepage headline",
+        "maxLength": 120
+      },
+      "introduction": {
+        "type": "string",
+        "title": "Homepage introduction",
+        "maxLength": 500,
+        "ui": {
+          "widget": "textarea"
+        }
+      },
+      "email": {
+        "type": "string",
+        "title": "Public email",
+        "maxLength": 180,
+        "format": "email",
+        "ui": {
+          "autocomplete": "email"
+        }
+      },
+      "phone": {
+        "type": "string",
+        "title": "Public phone",
+        "maxLength": 32,
+        "format": "tel",
+        "ui": {
+          "autocomplete": "tel"
+        }
+      },
+      "address": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "title": "Cantina address",
+        "additionalProperties": false,
+        "properties": {
+          "streetAddress": {
+            "type": "string",
+            "title": "Street address",
+            "maxLength": 160,
+            "ui": {
+              "autocomplete": "street-address"
+            }
+          },
+          "addressLocality": {
+            "type": "string",
+            "title": "Town or city",
+            "maxLength": 100,
+            "ui": {
+              "autocomplete": "address-level2"
+            }
+          },
+          "addressRegion": {
+            "type": "string",
+            "title": "State, province or region",
+            "maxLength": 100,
+            "ui": {
+              "autocomplete": "address-level1"
+            }
+          },
+          "postalCode": {
+            "type": "string",
+            "title": "Postcode or ZIP code",
+            "maxLength": 32,
+            "ui": {
+              "autocomplete": "postal-code"
+            }
+          },
+          "addressCountry": {
+            "type": "string",
+            "title": "Country code",
+            "maxLength": 2,
+            "format": "country-code",
+            "ui": {
+              "autocomplete": "country"
+            }
+          }
+        }
+      },
+      "hours": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "title": "Opening hours",
+        "description": "Enter local hours in 24-hour time, such as 11:00–21:00. Use the second service field for a day with a break between services. Leave both fields blank for a closed day.",
+        "additionalProperties": false,
+        "properties": {
+          "monday": {
+            "type": "string",
+            "title": "Monday",
+            "maxLength": 11,
+            "format": "office-hours"
+          },
+          "mondayDinner": {
+            "type": "string",
+            "title": "Monday second service",
+            "maxLength": 11,
+            "format": "office-hours"
+          },
+          "tuesday": {
+            "type": "string",
+            "title": "Tuesday",
+            "maxLength": 11,
+            "format": "office-hours"
+          },
+          "tuesdayDinner": {
+            "type": "string",
+            "title": "Tuesday second service",
+            "maxLength": 11,
+            "format": "office-hours"
+          },
+          "wednesday": {
+            "type": "string",
+            "title": "Wednesday",
+            "maxLength": 11,
+            "format": "office-hours"
+          },
+          "wednesdayDinner": {
+            "type": "string",
+            "title": "Wednesday second service",
+            "maxLength": 11,
+            "format": "office-hours"
+          },
+          "thursday": {
+            "type": "string",
+            "title": "Thursday",
+            "maxLength": 11,
+            "format": "office-hours"
+          },
+          "thursdayDinner": {
+            "type": "string",
+            "title": "Thursday second service",
+            "maxLength": 11,
+            "format": "office-hours"
+          },
+          "friday": {
+            "type": "string",
+            "title": "Friday",
+            "maxLength": 11,
+            "format": "office-hours"
+          },
+          "fridayDinner": {
+            "type": "string",
+            "title": "Friday second service",
+            "maxLength": 11,
+            "format": "office-hours"
+          },
+          "saturday": {
+            "type": "string",
+            "title": "Saturday",
+            "maxLength": 11,
+            "format": "office-hours"
+          },
+          "saturdayDinner": {
+            "type": "string",
+            "title": "Saturday second service",
+            "maxLength": 11,
+            "format": "office-hours"
+          },
+          "sunday": {
+            "type": "string",
+            "title": "Sunday",
+            "maxLength": 11,
+            "format": "office-hours"
+          },
+          "sundayDinner": {
+            "type": "string",
+            "title": "Sunday second service",
+            "maxLength": 11,
+            "format": "office-hours"
+          }
+        }
+      },
+      "timeZone": {
+        "type": "string",
+        "title": "Time zone",
+        "maxLength": 100,
+        "format": "time-zone",
+        "ui": {
+          "widget": "time-zone"
+        }
+      }
+    },
+    "required": [
+      "name",
+      "description",
+      "headline",
+      "introduction",
+      "email"
+    ]
+  },
+  "files": {
+    "components/cantina-details.tsx": "5eba06946f3c2a72e7b1450346b5bea1b3f07bdf1c676b8f2a94d8e5b3bc1c8a",
+    "content/cantina.ts": "0012301e9c6a7daec2d4f0d8b2396877223e04478cda560afcee20be6823c169",
+    "site.config.json": "3804533e1166a37ae0cf9cd66148280620e2aea89dfc302b5c2f918ff7bc3413"
+  },
+  "bindings": {
+    "name": {
+      "file": "site.config.json",
+      "property": "name"
+    },
+    "description": {
+      "file": "site.config.json",
+      "property": "description"
+    },
+    "headline": {
+      "file": "content/cantina.ts",
+      "find": "\"Cantina Papel Picado\"",
+      "format": "tsValue"
+    },
+    "introduction": {
+      "file": "content/cantina.ts",
+      "find": "\"A family-run cantina on Main Plaza. Tortillas pressed to order, salsas made every morning, and a happy hour that brings the whole street in after work.\"",
+      "format": "tsValue"
+    },
+    "email": {
+      "file": "content/cantina.ts",
+      "find": "\"hello@example.com\"",
+      "format": "tsValue"
+    },
+    "phone": {
+      "file": "content/cantina.ts",
+      "find": "\"(210) 555-0164\"",
+      "format": "tsValue"
+    },
+    "address": {
+      "file": "content/cantina.ts",
+      "find": "\"Main Plaza, 115 N Main Ave\\nSan Antonio\\nTX\\n78205\\nUS\"",
+      "format": "tsValue",
+      "capture": {
+        "pattern": "(?<street>[^\\n]+)\\n(?<city>[^\\n]+)\\n(?<region>[^\\n]+)\\n(?<postal>[^\\n]+)\\n(?<country>[A-Z]{2})",
+        "fields": {
+          "streetAddress": "street",
+          "addressLocality": "city",
+          "addressRegion": "region",
+          "postalCode": "postal",
+          "addressCountry": "country"
+        }
+      },
+      "project": {
+        "parts": [
+          {
+            "fields": [
+              "address.streetAddress"
+            ]
+          },
+          "\n",
+          {
+            "fields": [
+              "address.addressLocality"
+            ]
+          },
+          "\n",
+          {
+            "fields": [
+              "address.addressRegion"
+            ]
+          },
+          "\n",
+          {
+            "fields": [
+              "address.postalCode"
+            ]
+          },
+          "\n",
+          {
+            "fields": [
+              "address.addressCountry"
+            ]
+          }
+        ],
+        "unlessEmpty": [
+          "address.streetAddress",
+          "address.addressLocality",
+          "address.addressRegion",
+          "address.postalCode",
+          "address.addressCountry"
+        ]
+      }
+    },
+    "hours": {
+      "file": "content/cantina.ts",
+      "find": "\"Tu 11:00–15:00; Tu 16:00–22:00; We 11:00–15:00; We 16:00–22:00; Th 11:00–15:00; Th 16:00–22:00; Fr 11:00–15:00; Fr 16:00–23:00; Sa 11:00–23:00; Su 11:00–21:00\"",
+      "format": "tsValue",
+      "capture": {
+        "pattern": "Tu (?<tuesday>[^;]+); Tu (?<tuesdayDinner>[^;]+); We (?<wednesday>[^;]+); We (?<wednesdayDinner>[^;]+); Th (?<thursday>[^;]+); Th (?<thursdayDinner>[^;]+); Fr (?<friday>[^;]+); Fr (?<fridayDinner>[^;]+); Sa (?<saturday>[^;]+); Su (?<sunday>[^;]+)",
+        "fields": {
+          "tuesday": "tuesday",
+          "tuesdayDinner": "tuesdayDinner",
+          "wednesday": "wednesday",
+          "wednesdayDinner": "wednesdayDinner",
+          "thursday": "thursday",
+          "thursdayDinner": "thursdayDinner",
+          "friday": "friday",
+          "fridayDinner": "fridayDinner",
+          "saturday": "saturday",
+          "sunday": "sunday"
+        }
+      },
+      "project": {
+        "parts": [
+          {
+            "fields": [
+              "hours.monday"
+            ],
+            "prefix": "Mo "
+          },
+          {
+            "fields": [
+              "hours.mondayDinner"
+            ],
+            "prefix": "Mo "
+          },
+          {
+            "fields": [
+              "hours.tuesday"
+            ],
+            "prefix": "Tu "
+          },
+          {
+            "fields": [
+              "hours.tuesdayDinner"
+            ],
+            "prefix": "Tu "
+          },
+          {
+            "fields": [
+              "hours.wednesday"
+            ],
+            "prefix": "We "
+          },
+          {
+            "fields": [
+              "hours.wednesdayDinner"
+            ],
+            "prefix": "We "
+          },
+          {
+            "fields": [
+              "hours.thursday"
+            ],
+            "prefix": "Th "
+          },
+          {
+            "fields": [
+              "hours.thursdayDinner"
+            ],
+            "prefix": "Th "
+          },
+          {
+            "fields": [
+              "hours.friday"
+            ],
+            "prefix": "Fr "
+          },
+          {
+            "fields": [
+              "hours.fridayDinner"
+            ],
+            "prefix": "Fr "
+          },
+          {
+            "fields": [
+              "hours.saturday"
+            ],
+            "prefix": "Sa "
+          },
+          {
+            "fields": [
+              "hours.saturdayDinner"
+            ],
+            "prefix": "Sa "
+          },
+          {
+            "fields": [
+              "hours.sunday"
+            ],
+            "prefix": "Su "
+          },
+          {
+            "fields": [
+              "hours.sundayDinner"
+            ],
+            "prefix": "Su "
+          }
+        ],
+        "separator": "; "
+      }
+    },
+    "timeZone": {
+      "file": "site.config.json",
+      "property": "timeZone"
+    }
+  },
+  "textReplacements": [
+    {
+      "file": "content/cantina.ts",
+      "find": "\"Cantina Papel Picado\"",
+      "format": "tsValue",
+      "whenChanged": [
+        "name"
+      ],
+      "fromField": "name"
+    },
+    {
+      "file": "content/cantina.ts",
+      "find": "\"A family-run cantina on Main Plaza. Tortillas pressed to order, salsas made every morning, and a happy hour that brings the whole street in after work.\"",
+      "format": "tsValue",
+      "whenChanged": [
+        "address",
+        "hours"
+      ],
+      "replace": "A family-run Mexican cantina. Tortillas pressed to order, salsas made every morning, and room to catch up over a meal."
+    },
+    {
+      "file": "content/cantina.ts",
+      "find": " · on the plaza",
+      "whenChanged": [
+        "address"
+      ],
+      "replace": ""
+    },
+    {
+      "file": "content/cantina.ts",
+      "find": "  directions: [\n    'VIA buses stop on Commerce Street and Dolorosa Street, a minute’s walk from the plaza.',\n    'A ten-minute walk from the River Walk: take the stairs up at Commerce Street and head west.',\n    'Paid parking in the garages on Dolorosa Street and at Market Square; metered parking around the plaza.',\n    'Step-free entrance from the plaza and an accessible restroom.',\n  ],",
+      "whenChanged": [
+        "address"
+      ],
+      "replace": "  directions: [],"
+    },
+    {
+      "file": "content/cantina.ts",
+      "find": "Plaza patio",
+      "whenChanged": [
+        "address"
+      ],
+      "replace": "Outdoor seating"
+    },
+    {
+      "file": "content/cantina.ts",
+      "find": "    { icon: 'access', title: 'Step-free', detail: 'Level entrance from the plaza and an accessible restroom.' },\n",
+      "whenChanged": [
+        "address"
+      ],
+      "replace": ""
+    },
+    {
+      "file": "components/cantina-details.tsx",
+      "find": "(\n  <>\n    <AddressLine>Main Plaza, 115 N Main Ave</AddressLine>\n    <AddressLine>San Antonio, TX 78205</AddressLine>\n    <AddressLine>On Main Plaza, between Commerce Street and Dolorosa Street, in front of San Fernando Cathedral</AddressLine>\n  </>\n)",
+      "whenChanged": [
+        "address"
+      ],
+      "project": {
+        "parts": [
+          "(\n  <>\n",
+          {
+            "fields": [
+              "address.streetAddress"
+            ],
+            "separator": ", ",
+            "prefix": "    <AddressLine>",
+            "suffix": "</AddressLine>\n"
+          },
+          {
+            "fields": [
+              "address.addressLocality",
+              "address.addressRegion",
+              "address.postalCode"
+            ],
+            "separator": ", ",
+            "prefix": "    <AddressLine>",
+            "suffix": "</AddressLine>\n"
+          },
+          {
+            "fields": [
+              "address.addressCountry"
+            ],
+            "separator": ", ",
+            "prefix": "    <AddressLine>",
+            "suffix": "</AddressLine>\n"
+          },
+          "  </>\n)"
+        ],
+        "unlessEmpty": [
+          "address.streetAddress",
+          "address.addressLocality",
+          "address.addressRegion",
+          "address.postalCode",
+          "address.addressCountry"
+        ],
+        "empty": "null"
+      }
+    }
+  ]
+}

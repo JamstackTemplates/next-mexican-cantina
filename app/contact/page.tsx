@@ -59,8 +59,12 @@ export default function ContactPage() {
           <p className="text-[1.25rem] font-bold wrap-anywhere"><a className="text-link" href={`mailto:${cantina.email}`}>{cantina.email}</a></p>
           <p className="flex min-h-px flex-wrap items-center gap-x-4 gap-y-2"><CopyEmail email={cantina.email} /></p>
 
-          <h2 className={`mt-5 ${subhead}`}>Phone</h2>
-          <p><a className="text-link" href={telHref()}>{cantina.phone}</a></p>
+          {cantina.phone && (
+            <>
+              <h2 className={`mt-5 ${subhead}`}>Phone</h2>
+              <p><a className="text-link" href={telHref()}>{cantina.phone}</a></p>
+            </>
+          )}
           <p className="text-[.92rem] text-muted">For quick questions during opening hours.</p>
 
           <h2 className={`mt-5 ${subhead}`}>Useful to include</h2>

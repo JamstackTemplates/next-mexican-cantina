@@ -1,15 +1,12 @@
-// Cantina details. Edit this file to make the website yours.
-// Everything here is placeholder content for a fictitious cantina. The sample address is a public
-// landmark (Main Plaza in downtown San Antonio) so the map has something real to show; replace it
-// with yours. Plain strings only: text is rendered as text, never as HTML.
-import type { DayHours, HappyHourTimes } from '../lib/hours';
+import config from '../site.config.json' with { type: 'json' };
+import { parseOpeningSchedule, toMinutes, type DayHours, type HappyHourTimes } from '../lib/hours.ts';
 
 // ---------------------------------------------------------------------------------------------
 // Happy hour: the edit you'll make most often, so it lives at the top.
 // `deals` point at a menu item id (from content/menu.ts) with its happy-hour price, or are a short
 // label with an optional price. The menu shows each item's happy-hour price beside its normal one.
 // ---------------------------------------------------------------------------------------------
-export const happyHour: HappyHour = {
+const configuredHappyHour: HappyHour = {
   days: ['Tuesday', 'Wednesday', 'Thursday', 'Friday'],
   starts: '16:00',
   ends: '18:00',
@@ -63,7 +60,7 @@ export interface Cantina {
   points: { title: string; detail: string }[];
   /** Public contact address. Choose an address you are happy to publish. */
   email: string;
-  /** Public phone number as written for people, e.g. "(210) 555-0164". */
+  /** Public phone number as written for people. */
   phone: string;
   address: {
     street: string;
@@ -72,8 +69,6 @@ export interface Cantina {
     postalCode: string;
     /** ISO 3166-1 alpha-2, e.g. "US". */
     country: string;
-    /** Optional landmark or cross streets shown under the address. */
-    note?: string;
   };
   /** How to find you: parking, transit, step-free access. */
   directions: string[];
@@ -92,14 +87,31 @@ export interface Cantina {
   links: SocialLink[];
 }
 
-const lunch = { label: 'Lunch', opens: '11:00', closes: '15:00' } as const;
-const dinner = { label: 'Dinner', opens: '16:00', closes: '22:00' } as const;
+export const headline: string = "Cantina Papel Picado";
+export const introduction: string = "A family-run cantina on Main Plaza. Tortillas pressed to order, salsas made every morning, and a happy hour that brings the whole street in after work.";
+export const publicEmail: string = "hello@example.com";
+export const publicPhone: string = "(210) 555-0164";
+// Street, city, region, postal code and country, with a newline between fields.
+export const postalAddress = "Main Plaza, 115 N Main Ave\nSan Antonio\nTX\n78205\nUS";
+const [street = '', locality = '', region = '', postalCode = '', country = ''] = postalAddress.split('\n');
+export const mapAddress = [street, locality, [region, postalCode].filter(Boolean).join(' '), country].filter(Boolean).join(', ');
+
+// List each service with its weekday code. A day with no entries is closed.
+export const openingSchedule = "Tu 11:00–15:00; Tu 16:00–22:00; We 11:00–15:00; We 16:00–22:00; Th 11:00–15:00; Th 16:00–22:00; Fr 11:00–15:00; Fr 16:00–23:00; Sa 11:00–23:00; Su 11:00–21:00";
+const hours = parseOpeningSchedule(openingSchedule);
+
+export const happyHour: HappyHour = {
+  ...configuredHappyHour,
+  days: configuredHappyHour.days.filter(day => hours.find(entry => entry.day === day)?.services.some(
+    service => toMinutes(service.opens) <= toMinutes(configuredHappyHour.starts) &&
+      toMinutes(configuredHappyHour.ends) <= toMinutes(service.closes),
+  )),
+};
 
 export const cantina: Cantina = {
-  name: 'Cantina Papel Picado',
+  name: config.name,
   tagline: 'Tacos · platos · bebidas · on the plaza',
-  introduction:
-    'A family-run cantina on Main Plaza. Tortillas pressed to order, salsas made every morning, and a happy hour that brings the whole street in after work.',
+  introduction,
   story: [
     'The recipes started in an abuela’s kitchen: a mole that takes two days, a pozole for Fridays and a salsa verde that every grandchild learned to make before they could reach the stove. When the family opened the cantina, those recipes came with them, written on index cards that still hang by the line.',
     'Every morning starts the same way. Tomatillos and chiles go on the comal before the doors open, the salsas are ground fresh for the day, and the masa is pressed into tortillas a few at a time, so the ones on your plate were made minutes ago.',
@@ -110,31 +122,16 @@ export const cantina: Cantina = {
     { title: 'Family recipes', detail: 'Mole, pozole and barbacoa the way they were taught to us.' },
     { title: 'Mild to very hot', detail: 'Every dish shows its heat. Ask and we’ll make it milder.' },
   ],
-  email: 'hello@example.com',
-  phone: '(210) 555-0164',
-  address: {
-    street: 'Main Plaza, 115 N Main Ave',
-    locality: 'San Antonio',
-    region: 'TX',
-    postalCode: '78205',
-    country: 'US',
-    note: 'On Main Plaza, between Commerce Street and Dolorosa Street, in front of San Fernando Cathedral',
-  },
+  email: publicEmail,
+  phone: publicPhone,
+  address: { street, locality, region, postalCode, country },
   directions: [
     'VIA buses stop on Commerce Street and Dolorosa Street, a minute’s walk from the plaza.',
     'A ten-minute walk from the River Walk: take the stairs up at Commerce Street and head west.',
     'Paid parking in the garages on Dolorosa Street and at Market Square; metered parking around the plaza.',
     'Step-free entrance from the plaza and an accessible restroom.',
   ],
-  hours: [
-    { day: 'Monday', services: [] },
-    { day: 'Tuesday', services: [lunch, dinner] },
-    { day: 'Wednesday', services: [lunch, dinner] },
-    { day: 'Thursday', services: [lunch, dinner] },
-    { day: 'Friday', services: [lunch, { label: 'Dinner', opens: '16:00', closes: '23:00' }] },
-    { day: 'Saturday', services: [{ label: 'All day', opens: '11:00', closes: '23:00' }] },
-    { day: 'Sunday', services: [{ label: 'All day', opens: '11:00', closes: '21:00' }] },
-  ],
+  hours,
   notice: '',
   amenities: [
     { icon: 'walk-in', title: 'Walk-ins welcome', detail: 'No booking needed. Groups of 8 or more, send us a note first.' },
@@ -154,7 +151,9 @@ export const cantina: Cantina = {
     },
     {
       question: 'Is there happy hour every day?',
-      answer: 'Happy hour is Tuesday to Friday, 4 to 6pm, at the bar and on the patio. There’s no happy hour on weekends or holidays.',
+      answer: happyHour.days.length
+        ? 'See the happy-hour board for the days and times. The offers are available at the bar and on the patio.'
+        : 'Ask us about current offers when you visit.',
     },
     {
       question: 'Do you have vegetarian and vegan options?',
@@ -187,12 +186,10 @@ export const cantina: Cantina = {
 /** Profile links that have a URL. */
 export const publicLinks = cantina.links.filter(link => link.url.trim() !== '');
 
-/** Single-line postal address, also used for the map and directions. */
-export function formatAddress(address = cantina.address): string {
-  return `${address.street}, ${address.locality}, ${address.region} ${address.postalCode}`;
-}
+/** Whether the home page has location or hours information to link to. */
+export const hasVisitDetails = Boolean(mapAddress || cantina.hours.length || cantina.notice);
 
-/** tel: link for a number written for people, e.g. "(210) 555-0164" → "tel:2105550164". */
+/** A tel: link for the public phone number, or an empty string. */
 export function telHref(phone = cantina.phone): string {
-  return `tel:${phone.replace(/[^\d+]/g, '')}`;
+  return phone ? `tel:${phone.replace(/[^\d+]/g, '')}` : '';
 }

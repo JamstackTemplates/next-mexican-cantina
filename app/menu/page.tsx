@@ -5,13 +5,13 @@ import { MenuBoard } from '../../components/menu-board';
 import { DietMarks, HeatMeter, SalsaBowl } from '../../components/painted';
 import { PapelNav } from '../../components/papel-banner';
 import { SiteLink } from '../../components/site-link';
-import { cantina } from '../../content/cantina';
+import { cantina, happyHour } from '../../content/cantina';
 import { DIETS, formatPrice, menu, type Diet } from '../../content/menu';
 import { absoluteUrl } from '../../lib/paths';
 
 export const metadata: Metadata = {
   title: 'Menu',
-  description: `Antojitos, tacos, platos fuertes, postres and bebidas at ${cantina.name}, with heat levels, vegetarian and vegan options and happy-hour prices.`,
+  description: `Antojitos, tacos, platos fuertes, postres and bebidas at ${cantina.name}, with heat levels and options for vegetarians and vegans${happyHour.days.length ? ', plus happy-hour prices' : ''}.`,
   alternates: { canonical: absoluteUrl('/menu/') },
 };
 
@@ -77,15 +77,19 @@ export default function MenuPage() {
               pressed to order, salsas made this morning.
             </p>
           </div>
-          <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-1">
-            <div className="band-verde plaque grid gap-1.5 px-5 py-4">
-              <StatusLine className="text-[1.08rem] font-bold" />
-              <TodayHours className="text-[.92rem] text-band-muted" />
+          {cantina.hours.length > 0 && (
+            <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-1">
+              <div className="band-verde plaque grid gap-1.5 px-5 py-4">
+                <StatusLine className="text-[1.08rem] font-bold" />
+                <TodayHours className="text-[.92rem] text-band-muted" />
+              </div>
+              {happyHour.days.length > 0 && (
+                <div className="band-rosa plaque grid place-items-center p-3">
+                  <HappyHourSign className="w-full" />
+                </div>
+              )}
             </div>
-            <div className="band-rosa plaque grid place-items-center p-3">
-              <HappyHourSign className="w-full" />
-            </div>
-          </div>
+          )}
         </div>
         <div className="mt-[clamp(1.5rem,4vw,2.5rem)]">
           <PapelNav sections={menu.sections} label="Menu sections" />

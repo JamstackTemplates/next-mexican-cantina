@@ -25,6 +25,39 @@ export interface DayHours {
   services: Service[];
 }
 
+/** Parse weekday-coded service ranges and keep overlapping intervals continuous. */
+export function parseOpeningSchedule(schedule: string): DayHours[] {
+  if (!schedule.trim()) return [];
+  const codes = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+  const hours: DayHours[] = DAYS.map(day => ({ day, services: [] }));
+  for (const entry of schedule.split(';')) {
+    const match = /^([A-Za-z]{2}) ((?:[01]\d|2[0-3]):[0-5]\d)[–-]((?:[01]\d|2[0-3]):[0-5]\d)$/.exec(entry.trim());
+    if (!match) throw new Error('Invalid service interval: ' + entry);
+    const [, code, opens, closes] = match;
+    const day = hours[codes.indexOf(code)];
+    if (!day || opens >= closes) throw new Error('Invalid service interval: ' + entry);
+    day.services.push({ label: 'All day', opens, closes });
+  }
+
+  for (const { services } of hours) {
+    services.sort((a, b) => a.opens.localeCompare(b.opens));
+    for (let i = 1; i < services.length; i++) {
+      const previous = services[i - 1];
+      const current = services[i];
+      if (previous.closes > current.opens) {
+        if (current.closes > previous.closes) previous.closes = current.closes;
+        services.splice(i, 1);
+        i--;
+      }
+    }
+    if (services.length === 2) {
+      services[0].label = 'Lunch';
+      services[1].label = 'Dinner';
+    }
+  }
+  return hours;
+}
+
 export interface HappyHourTimes {
   /** The days happy hour runs. Each must be a day the cantina is open. */
   days: Day[];

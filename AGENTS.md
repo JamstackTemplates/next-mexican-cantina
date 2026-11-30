@@ -21,10 +21,14 @@ setup, content editing, deployment and the optional Jamstacks contact form.
   (`tacos.fillings` with a per-taco price and optional `orderOf3`, and `tacos.tortillas`), `salsas`, `extras`
   and allergy `notes`. Most owner requests ("add a taco", "the ceviche is sold out", "Friday's special is
   pozole verde", "raise the margarita price") are edits here only.
-- `content/cantina.ts` owns `happyHour` at the top (`days`, `starts`, `ends`, and `deals`: a menu item id
-  with a happy-hour price and optional `size`, or a short label), then the name, tagline, introduction,
-  story and points, email, phone, address (with a landmark/cross-streets `note`), directions, `hours` (each
-  day's `services`: lunch, dinner or all day), notice, amenities, celebrations, FAQs and links.
+- `site.config.json` owns the cantina name, site description and time zone. The other setup
+  literals live in `content/cantina.ts`: headline, introduction, public email, phone, postal address
+  and opening schedule. The address shown in the Find Us band and footer lives in
+  `components/cantina-details.tsx`. Keep it in sync with the map address when editing the demo and
+  refresh the reviewed setup and manifest hashes after editing reviewed files.
+- `content/cantina.ts` also owns `configuredHappyHour` (days, times and deals), tagline, story and
+  points, directions, notice, amenities, celebrations, FAQs and links. A happy-hour window is shown
+  only on days when it fits within a service.
 - Diet tags: `vegan`, `vegetarian`, `gluten-free` (meaning gluten-free *ingredients*: the kitchen and fryer
   are shared, so never promise "gluten-free") and `contains-nuts`. Anything with peanuts or other nuts must
   carry `contains-nuts`; the tests check descriptions for nut words.
@@ -42,7 +46,7 @@ setup, content editing, deployment and the optional Jamstacks contact form.
   Change it there, not in content; without it the status, happy-hour sign and today's special stay neutral.
 - Keep ids unique, lowercase and hyphenated; they are page anchors. Use the existing illustrations (papel
   picado, heat meter, salsa bowls, lime/agave/corn ornaments) and band colours rather than adding image files.
-- Keep content out of `site.config.json`: Jamstacks may rewrite it with deployment fields only.
+- Keep site configuration to the public fields documented in the README.
 - Text is rendered as plain text. Don't invent reviews, awards or claims for a real business. Spanish names
   are correct and accented, with plain English beside them; no mock-Spanish, sombreros, cartoon cacti or
   Day of the Dead decoration.

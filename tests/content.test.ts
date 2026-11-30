@@ -3,13 +3,13 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { cantina, formatAddress, happyHour, publicLinks, telHref } from '../content/cantina.ts';
+import { cantina, happyHour, mapAddress, publicLinks, telHref } from '../content/cantina.ts';
 import {
   allItems, BADGES, BANDS, DIETS, dishSections, featuredItems, findItem, formatPrice, menu, MOTIFS, priceOf, resolveSpecial,
   specials, startingPrice, type AnyItem,
 } from '../content/menu.ts';
 import { deals, happyHourPrices } from '../lib/deals.ts';
-import { DAYS, formatService, formatTime, groupedHours, openDays, SERVICE_LABELS, toMinutes } from '../lib/hours.ts';
+import { DAYS, formatService, formatTime, groupedHours, parseOpeningSchedule, SERVICE_LABELS, toMinutes } from '../lib/hours.ts';
 import { matchesAll, matchesFilter } from '../lib/menu-filter.ts';
 import { mapDirectionsUrl, mapEmbedUrl, mapSearchUrl } from '../lib/maps.ts';
 import { timeZoneLabel } from '../lib/time-zone.ts';
@@ -149,11 +149,9 @@ test('the home page has 4–6 featured dishes and drinks, all available', () => 
   for (const item of featuredItems) assert.ok(!item.soldOut, `${item.id} is featured but sold out`);
 });
 
-test('daily specials fall on open days and point at real items', () => {
-  const open = openDays(cantina.hours);
+test('daily specials point at real items', () => {
   for (const [day, special] of Object.entries(specials)) {
     assert.ok(DAYS.includes(day as never), `specials: "${day}" is not a weekday name`);
-    assert.ok(open.includes(day as never), `specials.${day}: the cantina is closed on ${day}`);
     assert.ok(special.title.trim(), `specials.${day}.title`);
     if (special.item) assert.ok(findItem(special.item), `specials.${day}.item "${special.item}" isn't a menu item or taco filling id`);
     else assert.ok(special.name?.trim() && special.description?.trim(), `specials.${day} needs an item id, or a name and description`);
@@ -169,7 +167,6 @@ test('happy hour runs on open days, inside a service, with real discounts', () =
   assert.match(starts, TIME, 'happyHour.starts must be "HH:MM"');
   assert.match(ends, TIME, 'happyHour.ends must be "HH:MM"');
   assert.ok(toMinutes(starts) < toMinutes(ends), 'happyHour must start before it ends');
-  assert.ok(days.length >= 1, 'happyHour.days needs at least one day');
   for (const day of days) {
     const services = cantina.hours.find(entry => entry.day === day)?.services ?? [];
     assert.ok(services.length, `happyHour.days includes ${day}, but the cantina is closed on ${day}`);
@@ -191,10 +188,11 @@ test('happy hour runs on open days, inside a service, with real discounts', () =
     }
   }
   assert.equal(deals.length, happyHour.deals.length);
-  assert.deepEqual(happyHourPrices('margarita-de-la-casa'), [{ size: 'Glass', price: 7 }]);
+  assert.deepEqual(happyHourPrices('margarita-de-la-casa'), days.length ? [{ size: 'Glass', price: 7 }] : []);
 });
 
 test('opening hours list each day once, with valid services in order', () => {
+  if (!cantina.hours.length) return;
   assert.deepEqual(cantina.hours.map(entry => entry.day), [...DAYS], 'List every day once, Monday first.');
   for (const entry of cantina.hours) {
     let previousClose = -1;
@@ -231,12 +229,18 @@ test('prices and hours format for people', () => {
   assert.equal(formatTime('11:00'), '11am');
   assert.equal(formatTime('16:30'), '4:30pm');
   assert.equal(formatService({ opens: '11:00', closes: '15:00' }), '11am – 3pm');
-  assert.deepEqual(groupedHours(cantina.hours).map(group => group.label), ['Monday', 'Tue – Thu', 'Friday', 'Saturday', 'Sunday']);
+  const hours = parseOpeningSchedule('Tu 11:00–15:00; Tu 16:00–22:00; We 11:00–15:00; We 16:00–22:00; Th 11:00–15:00; Th 16:00–22:00; Fr 11:00–23:00; Sa 11:00–23:00');
+  assert.deepEqual(groupedHours(hours).map(group => group.label), ['Monday', 'Tue – Thu', 'Fri – Sat', 'Sunday']);
+  assert.deepEqual(hours[1].services.map(service => service.label), ['Lunch', 'Dinner']);
+  assert.deepEqual(parseOpeningSchedule(''), []);
+  const overlapping = parseOpeningSchedule('Tu 16:00–21:00; Tu 12:00–17:00');
+  assert.deepEqual(overlapping[1].services, [{ label: 'All day', opens: '12:00', closes: '21:00' }]);
 });
 
 test('contact details and links are publishable', () => {
   assert.match(cantina.email, /^[^\s@]+@[^\s@]+\.[^\s@]+$/);
-  assert.match(telHref(), /^tel:\+?\d{7,15}$/);
+  if (cantina.phone) assert.match(telHref(), /^tel:\+?\d{5,32}$/);
+  else assert.equal(telHref(), '');
   for (const link of publicLinks) assert.match(link.url, /^https:\/\//, link.url);
   assert.ok(cantina.story.length >= 1 && cantina.points.length >= 3 && cantina.points.length <= 4, 'Write 3–4 story points.');
   assert.ok(cantina.faqs.length >= 1 && cantina.amenities.length >= 1 && cantina.celebrations.length >= 1);
@@ -254,13 +258,13 @@ test('time zones read naturally next to the hours', () => {
   assert.equal(timeZoneLabel(''), '');
 });
 
-test('the address is complete and Google Maps links are keyless and encoded', () => {
-  for (const key of ['street', 'locality', 'region', 'postalCode', 'country'] as const) assert.ok(cantina.address[key].trim(), `address.${key}`);
-  assert.match(cantina.address.country, /^[A-Z]{2}$/);
-  const query = formatAddress();
-  assert.equal(query, 'Main Plaza, 115 N Main Ave, San Antonio, TX 78205');
-  assert.equal(mapSearchUrl('A & B, #1'), 'https://www.google.com/maps/search/?api=1&query=A%20%26%20B%2C%20%231');
-  assert.ok(mapDirectionsUrl(query).startsWith('https://www.google.com/maps/dir/?api=1&destination=Main%20Plaza'));
-  assert.equal(mapEmbedUrl(query), 'https://www.google.com/maps/embed?origin=mfe&pb=!1m3!2m1!1sMain+Plaza%2C+115+N+Main+Ave%2C+San+Antonio%2C+TX+78205!6i16');
+test('map data joins available address fields and uses keyless, encoded URLs', () => {
+  const { street, locality, region, postalCode, country } = cantina.address;
+  if (country) assert.match(country, /^[A-Z]{2}$/);
+  assert.equal(mapAddress, [street, locality, [region, postalCode].filter(Boolean).join(' '), country].filter(Boolean).join(', '));
+  const query = 'A & B, #1';
+  assert.equal(mapSearchUrl(query), 'https://www.google.com/maps/search/?api=1&query=A%20%26%20B%2C%20%231');
+  assert.equal(mapDirectionsUrl(query), 'https://www.google.com/maps/dir/?api=1&destination=A%20%26%20B%2C%20%231');
+  assert.equal(mapEmbedUrl(query), 'https://www.google.com/maps/embed?origin=mfe&pb=!1m3!2m1!1sA+%26+B%2C+%231!6i16');
   for (const url of [mapSearchUrl(query), mapDirectionsUrl(query), mapEmbedUrl(query)]) assert.doesNotMatch(url, /key=/);
 });

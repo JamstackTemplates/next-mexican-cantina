@@ -7,7 +7,7 @@ import type { ElementType, ReactNode } from 'react';
 import { cantina, happyHour } from '../content/cantina';
 import { formatPrice, resolveSpecial, specials } from '../content/menu';
 import {
-  cantinaState, DAYS, describeHappyHour, describeStatus, describeToday, forDay, formatDays, formatHappyHour, happyHourState, openDays,
+  cantinaState, DAYS, describeHappyHour, describeStatus, describeToday, forDay, formatDays, formatRange, happyHourState, openDays,
 } from '../lib/hours';
 import { documentHref } from '../lib/paths';
 import { useCantinaClock } from './use-cantina-clock';
@@ -15,6 +15,7 @@ import { useCantinaClock } from './use-cantina-clock';
 /** "Open · happy hour now until 6pm" with a status dot. Static: "Open Tuesday–Sunday". */
 export function StatusLine({ className = '' }: { className?: string }) {
   const now = useCantinaClock();
+  if (!cantina.hours.length) return null;
   const status = now ? describeStatus(cantinaState(now.day, now.minutes, cantina.hours, happyHour)) : null;
   return (
     <p className={`flex items-center gap-2.5 ${className}`} data-tone={status?.tone} role="status" aria-live="polite" aria-atomic="true">
@@ -27,10 +28,11 @@ export function StatusLine({ className = '' }: { className?: string }) {
 /** "Today · Lunch 11am – 3pm · Dinner 4pm – 10pm". Static: the open days and a link to the full hours. */
 export function TodayHours({ className = '' }: { className?: string }) {
   const now = useCantinaClock();
+  if (!cantina.hours.length) return null;
   if (!now) {
     return (
       <p className={className}>
-        Lunch and dinner, {formatDays(openDays(cantina.hours))} · <a className="band-link" href={documentHref('/#find-us')}>See the hours</a>
+        <a className="band-link" href={documentHref('/#find-us')}>See the hours</a>
       </p>
     );
   }
@@ -58,8 +60,11 @@ export function HappyScope({ as: Tag = 'div', children, ...rest }: {
  */
 export function HappyHourSign({ className = '', size = 'md', glass = false }: { className?: string; size?: 'md' | 'lg'; glass?: boolean }) {
   const now = useCantinaClock();
+  if (!happyHour.days.length) return null;
   const state = now ? happyHourState(now.day, now.minutes, happyHour) : null;
-  const text = state && now ? describeHappyHour(state, happyHour, now.day) : formatHappyHour(happyHour);
+  const text = state && now && state.status !== 'none' ? describeHappyHour(state, happyHour, now.day) : (
+    <>{formatDays(happyHour.days)}, <span className="whitespace-nowrap">{formatRange(happyHour.starts, happyHour.ends)}</span></>
+  );
   return (
     <a href={documentHref('/#happy-hour')} data-happy={state?.status === 'on' ? 'on' : 'off'}
       className={`hh-sign group grid content-center justify-items-center gap-1 rounded-[14px_18px_13px_19px/18px_13px_19px_14px] border-[3px] border-current px-5 py-3 text-center no-underline ${className}`}>
@@ -81,30 +86,32 @@ function GlassMark() {
   );
 }
 
+const specialDays = cantina.hours.length ? openDays(cantina.hours) : DAYS.filter(day => specials[day]);
+
 /** The home page "Hoy" slot: today's special in big lettering. Static: an invitation to check the week. */
 export function TodaySpecial() {
   const now = useCantinaClock();
   if (!now) {
-    const titles = DAYS.flatMap(day => specials[day] ? [specials[day].title] : []);
+    const titles = specialDays.flatMap(day => specials[day] ? [specials[day].title] : []);
     return (
       <div>
         <p className="eyebrow text-band-muted">Hoy · today</p>
-        <p className="lettered mt-3 text-[clamp(2.2rem,5vw,3.6rem)]">Every day has its special</p>
+        <p className="lettered mt-3 text-[clamp(2.2rem,5vw,3.6rem)]">This week’s specials</p>
         <p className="mt-4 max-w-md text-[1.1rem]">
           {titles.length > 1 ? `From ${titles[0]} to ${titles.at(-1)}, here’s the week.` : 'Here’s the week.'} Ask your server what’s on today.
         </p>
       </div>
     );
   }
-  const special = forDay(specials, now.day);
-  const closed = !cantina.hours.find(entry => entry.day === now.day)?.services.length;
+  const closed = cantina.hours.length > 0 && !specialDays.includes(now.day);
+  const special = closed ? undefined : forDay(specials, now.day);
   if (!special) {
     return (
       <div>
         <p className="eyebrow text-band-muted">Hoy · {now.day}</p>
         <p className="lettered mt-3 text-[clamp(2.2rem,5vw,3.6rem)]">{closed ? 'We’re closed today' : 'No special today'}</p>
         <p className="mt-4 max-w-md text-[1.1rem]">
-          {closed ? 'The comal is cooling off. See you tomorrow, and here’s what’s coming up this week.' : 'The whole menu’s on, and there’s always something good from the comal. Here’s the rest of the week.'}
+          {closed ? 'Here’s what’s coming up when we reopen.' : 'The whole menu’s on, and there’s always something good from the comal. Here’s the rest of the week.'}
         </p>
       </div>
     );
@@ -129,10 +136,9 @@ export function TodaySpecial() {
 /** The week of specials. Static: the whole week; once the browser knows the day, today's row is marked. */
 export function WeekSpecials() {
   const now = useCantinaClock();
-  const week = DAYS.filter(day => cantina.hours.find(entry => entry.day === day)?.services.length);
   return (
     <ul className="grid">
-      {week.map(day => {
+      {specialDays.map(day => {
         const special = specials[day];
         const resolved = special ? resolveSpecial(special) : undefined;
         const today = now?.day === day;
